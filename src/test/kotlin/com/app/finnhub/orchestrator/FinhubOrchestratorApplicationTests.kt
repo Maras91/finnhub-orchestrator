@@ -1,4 +1,4 @@
-package com.app.finhub_orchestrator
+package com.app.finnhub.orchestrator
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest

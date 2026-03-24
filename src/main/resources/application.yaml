@@ -1,3 +1,5 @@
+server:
+  port: 8090
 spring:
   application:
     name: finhub-orchestrator
@@ -14,6 +16,9 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 app:
+  config:
+    finnhub:
+      base-url: http://localhost:8080/
   kafka:
     topic: companies-topic
     groupId: kotlin-group

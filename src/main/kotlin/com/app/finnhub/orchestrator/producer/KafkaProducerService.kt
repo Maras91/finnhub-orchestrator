@@ -1,4 +1,4 @@
-package com.app.finhub_orchestrator.service.producer
+package com.app.finnhub.orchestrator.producer
 
 import lombok.RequiredArgsConstructor
 import org.springframework.beans.factory.annotation.Value
