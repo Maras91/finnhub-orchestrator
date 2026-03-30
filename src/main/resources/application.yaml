@@ -18,7 +18,10 @@ spring:
 app:
   config:
     finnhub:
-      base-url: http://localhost:8080/
+      adapter:
+        base-url: http://localhost:8080/
+      recorder:
+        base-url: http://localhost:8091/
   kafka:
     topic: companies-topic
     groupId: kotlin-group

@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*
 @RequiredArgsConstructor
 class MessageController (val producerService: KafkaProducerService) {
 
-
     @GetMapping("/hello")
     fun sendMessage(): String? {
         producerService.send("AAPL")

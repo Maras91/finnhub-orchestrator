@@ -7,7 +7,7 @@ import org.springframework.web.service.annotation.HttpExchange
 import reactor.core.publisher.Mono
 
 @HttpExchange
-interface FinnhubClientAdapter {
+interface FinnhubAdapterClient {
     @GetExchange("/stocks/{symbol}")
     fun getCompanyProfile(
         @PathVariable("symbol") symbol: String?
