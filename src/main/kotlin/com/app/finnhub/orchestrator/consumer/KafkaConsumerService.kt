@@ -1,24 +1,30 @@
 package com.app.finnhub.orchestrator.consumer
 
+import com.app.finnhub.orchestrator.config.property.KafkaProperties
 import com.app.finnhub.orchestrator.service.MessageProcessor
-import org.springframework.kafka.annotation.KafkaListener
+import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Service
+import reactor.kafka.receiver.KafkaReceiver
 
 @Service
 class KafkaConsumerService (
-    val messageProcessor: MessageProcessor
+    private val receiver: KafkaReceiver<String, String>,
+    private val kafkaProperties: KafkaProperties,
+    private val messageProcessor: MessageProcessor
 ) {
-    @KafkaListener(topics = ["\${app.kafka.topic}"]
-        , groupId = "\${spring.kafka.consumer.group-id}"
-    )
-    fun listenCompanyTopic(message: String?) {
-        if(message != null) {
-            messageProcessor.process(message).subscribe(
-                { result -> println("OK: $result") },
-                { error -> println("ERROR: ${error.message}") }
-            )
-        } else {
-            println("received message was null")
-        }
+    @PostConstruct
+    fun consume() {
+        receiver.receive()
+            .flatMap({ record ->
+                messageProcessor.process(record.value())
+                    .doOnSuccess {
+                        record.receiverOffset().acknowledge()
+                    }
+                    .doOnError {
+                        println("Error: ${it.message}")
+                    }
+            }, kafkaProperties.concurrency)
+
+            .subscribe()
     }
 }

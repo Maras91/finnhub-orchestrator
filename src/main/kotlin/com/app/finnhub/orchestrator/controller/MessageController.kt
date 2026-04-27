@@ -1,18 +1,20 @@
 package com.app.finnhub.orchestrator.controller
 
-import com.app.finnhub.orchestrator.producer.KafkaProducerService
+import com.app.finnhub.orchestrator.service.MessagesGenerator
 import lombok.RequiredArgsConstructor
 import org.springframework.web.bind.annotation.*
+import reactor.core.publisher.Flux
 
 
 @RestController
 @RequestMapping("/api/messages")
 @RequiredArgsConstructor
-class MessageController (val producerService: KafkaProducerService) {
+class MessageController (
+    val messageGenerator : MessagesGenerator
+) {
 
-    @GetMapping("/hello")
-    fun sendMessage(): String? {
-        producerService.send("AAPL")
-        return "Message sent to Kafka"
+    @GetMapping("/start")
+    fun sendMessage() : Flux<String> {
+       return messageGenerator.sendSymbolsToKafka()
     }
 }
