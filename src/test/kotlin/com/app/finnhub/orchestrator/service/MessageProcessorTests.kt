@@ -53,7 +53,8 @@ class MessageProcessorTests {
             finnhubAdapterClient,
             finnhubDataRecorderClient,
             rateLimiterRegistry,
-            circuitBreakerRegistry
+            circuitBreakerRegistry,
+            CompanyEvaluator()
         )
 
         neededMetrics = NeededMetrics("DATA",
@@ -63,8 +64,11 @@ class MessageProcessorTests {
             null,
             null,
             null,
+            null,
+            null,
+            null,
+            null,
             null
-            ,null
         )
     }
 

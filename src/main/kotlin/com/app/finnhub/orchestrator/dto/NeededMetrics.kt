@@ -11,6 +11,9 @@ class NeededMetrics (
     val roe5Y: BigDecimal?,
     val currentDividendYieldTTM: Double?,
     val payoutRatioTTM: BigDecimal?,
-    val marketCapitalization: Double?
+    val marketCapitalization: Double?,
+    val revenueGrowth: BigDecimal?,
+    val cashFlow: BigDecimal?,
+    val operatingMargin : BigDecimal?
 ){
 }

@@ -15,7 +15,8 @@ class MessageProcessor (
     val finnhubAdapterClient: FinnhubAdapterClient,
     val finnhubDataRecorderClient: FinnhubDataRecorderClient,
     val rateLimiterRegistry: RateLimiterRegistry,
-    val circuitBreakerRegistry: CircuitBreakerRegistry
+    val circuitBreakerRegistry: CircuitBreakerRegistry,
+    val companyEvaluator: CompanyEvaluator
 ) {
 
     fun process(message: String) : Mono<String?> {
@@ -28,7 +29,24 @@ class MessageProcessor (
                 .transformDeferred(RateLimiterOperator.of(rateLimiter))
         }
         .flatMap {
-            finnhubDataRecorderClient.saveStockInfo(it)
+            if ((it?.marketCapitalization ?: 0.0) < 1000) {
+                println("The $message is not big enough capitalization is:")
+                println(it?.marketCapitalization ?: 0.0)
+                Mono.just("Not enough capitalization")
+            } else{
+                val score = companyEvaluator.calculateScore(it)
+                if(score>=60) {
+                    if (score>=80) {
+                        println("The $message has very high score!")
+                    }
+                    finnhubDataRecorderClient.saveStockInfo(it)
+                } else {
+                    println("The $message is not enough score:")
+                    println(score)
+                    Mono.just("Not enough score")
+                }
+            }
+
         }
     }
 }
