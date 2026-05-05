@@ -66,7 +66,7 @@ class CompanyEvaluatorTests {
             payoutRatioTTM = BigDecimal("9"),
             marketCapitalization = 10_000.0,
             revenueGrowth = BigDecimal("-5"), // spadek
-            cashFlow = BigDecimal("-2.0"), // 🚨 brak cash
+            cashFlow = BigDecimal("-2.0"), //  brak cash
             operatingMargin = BigDecimal("5")
         )
 
@@ -80,7 +80,7 @@ class CompanyEvaluatorTests {
             currentDividendYieldTTM = 0.0,
             payoutRatioTTM = BigDecimal("0.0"),
             marketCapitalization = 100_000.0,
-            revenueGrowth = BigDecimal("25"), // 🚀
+            revenueGrowth = BigDecimal("25"),
             cashFlow = BigDecimal("3.0"),
             operatingMargin = BigDecimal("18")
         )
