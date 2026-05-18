@@ -16,4 +16,5 @@ class NeededMetrics (
     val cashFlow: BigDecimal?,
     val operatingMargin : BigDecimal?
 ){
+    var score: Int = 0
 }

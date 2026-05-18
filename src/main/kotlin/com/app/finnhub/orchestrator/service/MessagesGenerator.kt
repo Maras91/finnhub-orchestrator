@@ -28,7 +28,7 @@ class MessagesGenerator(
             .filter { it.isNotEmpty() }
             .map { symbol ->
                 SenderRecord.create(
-                    ProducerRecord<String, String>(kafkaProperties.topic, symbol),
+                    ProducerRecord(kafkaProperties.topic, symbol, symbol),
                     symbol
                 )
             }

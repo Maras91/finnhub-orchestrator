@@ -8,10 +8,11 @@ kafka:
   bootstrap-servers: host.docker.internal:9092
   group-id: my-group
   topic: company-topic
+  dlq-topic: company-topic-dlq
   consumer:
     auto-offset-reset: earliest
     enable-auto-commit: false
-  concurrency: 30
+  concurrency: 1
 
 app:
   config:
@@ -28,9 +29,9 @@ resilience4j:
   ratelimiter:
     instances:
       finnhub:
-        limitForPeriod: 30
+        limitForPeriod: 1
         limitRefreshPeriod: 1s
-        timeoutDuration: 0
+        timeoutDuration: 60s
 
   circuitbreaker:
     instances:

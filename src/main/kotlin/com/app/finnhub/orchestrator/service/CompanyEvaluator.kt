@@ -1,8 +1,10 @@
 package com.app.finnhub.orchestrator.service
 
 import com.app.finnhub.orchestrator.dto.NeededMetrics
+import org.springframework.stereotype.Service
 import java.math.BigDecimal
 
+@Service
 class CompanyEvaluator {
 
     fun calculateScore(companyMetrics: NeededMetrics?) : Int {

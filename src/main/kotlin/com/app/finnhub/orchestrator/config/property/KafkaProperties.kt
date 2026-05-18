@@ -12,6 +12,7 @@ class KafkaProperties(
     val groupId: String,
     val topic: String,
     val consumer: ConsumerProperties,
-    val concurrency: Int
+    val concurrency: Int,
+    val dlqTopic: String
 ) {
 }

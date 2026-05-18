@@ -13,7 +13,24 @@ services:
       - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
 
       - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_NUM_PARTITIONS=4
 
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+#    volumes:
+#      - kafka-data:/var/lib/kafka/data
+#  volumes:
+#    kafka-data:
+#dodanie volumes, ktory trzyma dane nawet po restarcie dokera
+  akhq:
+    image: tchiotludo/akhq
+    ports:
+      - "8085:8080"
+    environment:
+      AKHQ_CONFIGURATION: |
+        akhq:
+          connections:
+            local-kafka:
+              properties:
+                bootstrap.servers: "kafka:9092"
