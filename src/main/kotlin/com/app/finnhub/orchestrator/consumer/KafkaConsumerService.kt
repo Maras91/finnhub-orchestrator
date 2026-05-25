@@ -3,6 +3,7 @@ package com.app.finnhub.orchestrator.consumer
 import com.app.finnhub.orchestrator.config.property.KafkaProperties
 import com.app.finnhub.orchestrator.service.MessageProcessor
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException
 import jakarta.annotation.PostConstruct
 import lombok.extern.slf4j.Slf4j
 import org.apache.kafka.clients.producer.ProducerRecord
@@ -16,13 +17,14 @@ import reactor.util.retry.Retry
 import java.time.Duration
 
 @Service
-class KafkaConsumerService (
+class KafkaConsumerService(
     private val receiver: KafkaReceiver<String, String>,
     private val kafkaSender: KafkaSender<String, String>,
     private val kafkaProperties: KafkaProperties,
     private val messageProcessor: MessageProcessor
 ) {
     private val logger = KotlinLogging.logger {}
+
     @PostConstruct
     fun consume() {
         receiver.receive()
@@ -30,42 +32,60 @@ class KafkaConsumerService (
                 messageProcessor.process(record.value())
                     .delayElement(Duration.ofMillis(500))
                     .retryWhen(
-                        Retry.fixedDelay(5, Duration.ofSeconds(2))
+                        Retry.backoff(5, Duration.ofSeconds(2))
                             .filter {
                                 it is WebClientResponseException.TooManyRequests
+                                        || it is CallNotPermittedException
                             }
                             .doBeforeRetry { retrySignal ->
 
                                 logger.warn {
                                     """
-                                    Finnhub 429 retry:
-                                    ticker=${record.value()}
-                                    retryAttempt=${retrySignal.totalRetries() + 1}
-                                    failure=${retrySignal.failure().message}
-                                    """.trimIndent()
+                                Retry request:
+                                ticker=${record.value()}
+                                retryAttempt=${retrySignal.totalRetries() + 1}
+                                failure=${retrySignal.failure().javaClass.simpleName}
+                                message=${retrySignal.failure().message}
+                                """.trimIndent()
                                 }
                             }
                     )
                     .onErrorResume { error ->
-                        logger.warn { "DLQ: ${record.value()} reason: ${error.message}" }
-                        sendToDlq(record.value())
-                            .then(
-                                Mono.fromRunnable {
-                                    record.receiverOffset().acknowledge()
+                        when (error) {
+                            is WebClientResponseException.TooManyRequests,
+                            is CallNotPermittedException -> {
+
+                                logger.warn {
+                                    """
+                                Transient error - NO ACK:
+                                ticker=${record.value()}
+                                error=${error.javaClass.simpleName}
+                                message=${error.message}
+                                """.trimIndent()
                                 }
-                            )
+
+                                Mono.empty()
+                            }
+
+                            else -> {
+                                logger.warn { "DLQ: ${record.value()} reason: ${error.message}" }
+                                sendToDlq(record.value())
+                                    .then(
+                                        Mono.fromRunnable {
+                                            record.receiverOffset().acknowledge()
+                                        }
+                                    )
+                            }
+                        }
                     }
                     .doOnSuccess {
                         record.receiverOffset().acknowledge()
-                    }
-                    .doOnError {
-                        logger.error { "Error: ${it.message}" }
                     }
             }, kafkaProperties.concurrency)
 
             .subscribe(
                 {},
-                { error -> logger.error{ "FATAL ERROR: ${error.message}" } }
+                { error -> logger.error { "FATAL ERROR: ${error.message}" } }
             )
     }
 

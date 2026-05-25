@@ -1,6 +1,7 @@
 package com.app.finnhub.orchestrator.config
 
 import com.app.finnhub.orchestrator.config.property.KafkaProperties
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.apache.kafka.common.serialization.StringDeserializer
 import org.springframework.context.annotation.Bean
@@ -12,6 +13,7 @@ import reactor.kafka.receiver.ReceiverOptions
 class ReactiveKafkaReceiverConfig (
     private val kafkaProperties: KafkaProperties
 ){
+    private val logger = KotlinLogging.logger {}
     @Bean
     fun kafkaReceiver(): KafkaReceiver<String, String> {
 
@@ -26,6 +28,12 @@ class ReactiveKafkaReceiverConfig (
 
         val options = ReceiverOptions.create<String, String>(props)
             .subscription(listOf(kafkaProperties.topic))
+            .addAssignListener {
+                logger.info { "Partitions assigned: $it" }
+            }
+            .addRevokeListener {
+                logger.warn { "Partitions revoked: $it" }
+            }
 
         return KafkaReceiver.create(options)
     }

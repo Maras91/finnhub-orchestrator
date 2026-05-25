@@ -15,20 +15,17 @@ import reactor.core.publisher.Mono
 class MessageProcessor (
     val finnhubAdapterClient: FinnhubAdapterClient,
     val finnhubDataRecorderClient: FinnhubDataRecorderClient,
-    final val rateLimiterRegistry: RateLimiterRegistry,
     final val circuitBreakerRegistry: CircuitBreakerRegistry,
     val companyEvaluator: CompanyEvaluator
 ) {
 
     private val logger = KotlinLogging.logger {}
-    private val rateLimiter = rateLimiterRegistry.rateLimiter("finnhub")
     private val circuitBreaker = circuitBreakerRegistry.circuitBreaker("finnhub")
 
     fun process(message: String) : Mono<String?> {
         logger.info { "Received message: $message" }
         return Mono.defer {
             finnhubAdapterClient.getCompanyMetric(message)
-                .transformDeferred(RateLimiterOperator.of(rateLimiter))
                 .transformDeferred(CircuitBreakerOperator.of(circuitBreaker))
         }
         .flatMap {
