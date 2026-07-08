@@ -1,6 +1,8 @@
 package com.app.finnhub.orchestrator.controller
 
-import com.app.finnhub.orchestrator.service.MessagesGenerator
+import com.app.finnhub.orchestrator.dto.SaveSymbolRequest
+import com.app.finnhub.orchestrator.service.FinnhubMessagesGenerator
+import com.app.finnhub.orchestrator.service.PolygonMessagesGenerator
 import lombok.RequiredArgsConstructor
 import org.springframework.web.bind.annotation.*
 import reactor.core.publisher.Flux
@@ -10,11 +12,17 @@ import reactor.core.publisher.Flux
 @RequestMapping("/api/messages")
 @RequiredArgsConstructor
 class MessageController (
-    val messageGenerator : MessagesGenerator
+    val finnhubMessageGenerator : FinnhubMessagesGenerator,
+    val polygonMessagesGenerator: PolygonMessagesGenerator
 ) {
 
-    @GetMapping("/start")
-    fun sendMessage() : Flux<String> {
-       return messageGenerator.sendSymbolsToKafka()
+    @GetMapping("/finnhub")
+    fun sendMessageFromFinnhub() : Flux<String> {
+       return finnhubMessageGenerator.sendSymbolsToKafka()
+    }
+
+    @GetMapping("/polygon")
+    fun sendMessageFromPolygon() : Flux<SaveSymbolRequest> {
+        return polygonMessagesGenerator.fetchSymbols()
     }
 }

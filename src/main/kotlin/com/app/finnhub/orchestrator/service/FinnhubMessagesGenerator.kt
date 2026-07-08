@@ -11,7 +11,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 @Service
-class MessagesGenerator(
+class FinnhubMessagesGenerator(
     private val kafkaProperties: KafkaProperties,
     val kafkaSender: KafkaSender<String, String>
 ) {

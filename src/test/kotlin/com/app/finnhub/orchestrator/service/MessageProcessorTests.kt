@@ -1,7 +1,7 @@
 package com.app.finnhub.orchestrator.service
 
 import com.app.finnhub.orchestrator.client.FinnhubAdapterClient
-import com.app.finnhub.orchestrator.client.FinnhubDataRecorderClient
+import com.app.finnhub.orchestrator.client.dataRecorderClient
 import com.app.finnhub.orchestrator.dto.NeededMetrics
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig
@@ -21,7 +21,7 @@ import java.time.Duration
 class MessageProcessorTests {
 
     private lateinit var finnhubAdapterClient: FinnhubAdapterClient
-    private lateinit var finnhubDataRecorderClient: FinnhubDataRecorderClient
+    private lateinit var dataRecorderClient: dataRecorderClient
 
     private lateinit var rateLimiterRegistry: RateLimiterRegistry
     private lateinit var circuitBreakerRegistry: CircuitBreakerRegistry
@@ -32,7 +32,7 @@ class MessageProcessorTests {
     @BeforeEach
     fun setup() {
         finnhubAdapterClient = mockk()
-        finnhubDataRecorderClient = mockk()
+        dataRecorderClient = mockk()
 
         val rlConfig = RateLimiterConfig.custom()
             .limitForPeriod(1)
@@ -51,7 +51,7 @@ class MessageProcessorTests {
 
         service = MessageProcessor(
             finnhubAdapterClient,
-            finnhubDataRecorderClient,
+            dataRecorderClient,
             rateLimiterRegistry,
             circuitBreakerRegistry,
             CompanyEvaluator()
@@ -75,20 +75,20 @@ class MessageProcessorTests {
     @Test
     fun `should process successfully`() {
         every { finnhubAdapterClient.getCompanyMetric(any()) } returns Mono.just(neededMetrics)
-        every { finnhubDataRecorderClient.saveStockInfo(any()) } returns Mono.just("OK")
+        every { dataRecorderClient.saveStockInfo(any()) } returns Mono.just("OK")
 
         StepVerifier.create(service.process("AAPL"))
             .expectNext("OK")
             .verifyComplete()
 
         verify(exactly = 1) { finnhubAdapterClient.getCompanyMetric("AAPL") }
-        verify(exactly = 1) { finnhubDataRecorderClient.saveStockInfo(neededMetrics) }
+        verify(exactly = 1) { dataRecorderClient.saveStockInfo(neededMetrics) }
     }
 
     @Test
     fun `should block when rate limit exceeded`() {
         every { finnhubAdapterClient.getCompanyMetric(any()) } returns Mono.just(neededMetrics)
-        every { finnhubDataRecorderClient.saveStockInfo(any()) } returns Mono.just("OK")
+        every { dataRecorderClient.saveStockInfo(any()) } returns Mono.just("OK")
 
         val first = service.process("AAPL")
         val second = service.process("AAPL")

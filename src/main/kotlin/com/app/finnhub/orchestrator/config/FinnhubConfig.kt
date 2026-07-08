@@ -1,7 +1,7 @@
 package com.app.finnhub.orchestrator.config
 
 import com.app.finnhub.orchestrator.client.FinnhubAdapterClient
-import com.app.finnhub.orchestrator.client.FinnhubDataRecorderClient
+import com.app.finnhub.orchestrator.client.dataRecorderClient
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -28,7 +28,7 @@ class FinnhubConfig (
     }
 
     @Bean
-    fun finnhubDataRecorderClient(builder: WebClient.Builder): FinnhubDataRecorderClient {
+    fun finnhubDataRecorderClient(builder: WebClient.Builder): dataRecorderClient {
         val webClient = builder
             .baseUrl(recorderUrl)
             .build()
@@ -37,6 +37,6 @@ class FinnhubConfig (
             .builderFor(WebClientAdapter.create(webClient))
             .build()
 
-        return factory.createClient(FinnhubDataRecorderClient::class.java)
+        return factory.createClient(dataRecorderClient::class.java)
     }
 }
